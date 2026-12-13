@@ -5,6 +5,7 @@ import { select, selectAll } from 'hast-util-select';
 import rehypeParse from 'rehype-parse';
 import sharp from 'sharp';
 import { unified } from 'unified';
+import { analyticsOrigin, beaconData, beaconUrl } from '../src/data/webAnalytics.mjs';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(scriptDirectory, '..');
@@ -35,6 +36,17 @@ function property(node, name) {
 	return typeof value === 'string' ? value : '';
 }
 
+function validateAnalytics(tree, relative) {
+	const scripts = selectAll(`script[data-cf-beacon], script[src="${beaconUrl}"]`, tree);
+	const expected = site.origin === analyticsOrigin ? 1 : 0;
+	if (scripts.length !== expected) throw new Error(`${relative} should have ${expected} analytics scripts.`);
+	for (const script of scripts) {
+		if (property(script, 'src') !== beaconUrl || property(script, 'dataCfBeacon') !== beaconData) {
+			throw new Error(`${relative} has an incorrect Cloudflare Web Analytics snippet.`);
+		}
+	}
+}
+
 async function pathExists(filePath) {
 	try {
 		return (await stat(filePath)).isFile();
@@ -61,6 +73,7 @@ for (const file of humanHtml) {
 		throw new Error(`${relative} contains a local-only URL.`);
 	}
 	const tree = htmlParser.parse(html);
+	validateAnalytics(tree, relative);
 	const titleNodes = selectAll('title', tree);
 	const descriptionNodes = selectAll('meta[name="description"]', tree);
 	const canonicalNodes = selectAll('link[rel="canonical"]', tree);
@@ -175,6 +188,7 @@ if (requireApi) {
 		'api/documentation/swift95icons/icon95/name-swift.enum/access110/index.html',
 	]) {
 		const html = await readFile(path.join(outputRoot, relative), 'utf8');
+		validateAnalytics(htmlParser.parse(html), relative);
 		if (
 			!html.includes('swift95-docc-seo') ||
 			!html.includes('data-swift95-seo-keeper') ||

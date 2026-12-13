@@ -1,5 +1,6 @@
 import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { analyticsOrigin, beaconData, beaconUrl } from '../src/data/webAnalytics.mjs';
 import { installDocCSEO } from './docc-seo-runtime.mjs';
 import { metadataFor } from './docc-seo-metadata.mjs';
 import { fileURLToPath } from 'node:url';
@@ -114,8 +115,11 @@ function optimizeHtml(html, metadata) {
 			`<h1 class="noscript-title">${escapeHtml(metadata.title)}</h1><p>${escapeHtml(metadata.description)}</p>`,
 		);
 	}
-	if (site.hostname === 'swift95.dimasike.com') {
-		optimized = optimized.replace('</body>', `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"1cf62b2ecce54a9b823d2ba2fb72686b"}'></script></body>`);
+	if (site.origin === analyticsOrigin) {
+		optimized = optimized.replace(
+			'</body>',
+			`<script type="module" src="${beaconUrl}" data-cf-beacon='${beaconData}'></script></body>`,
+		);
 	}
 	return optimized;
 }

@@ -44,4 +44,4 @@ affect comment placement and require Node 18 or later, which the Astro toolchain
 
 ## Analytics
 
-Production pages at `swift95.dimasike.com`, including the generated DocC API pages, use cookie-free Cloudflare Web Analytics. The shared `dimasike.com` analytics site separates traffic by request hostname. Local development and builds for other hostnames omit the beacon.
+Production pages at `swift95.dimasike.com`, including the generated DocC API pages, use cookie-free Cloudflare Web Analytics. The `swift95.dimasike.com` site in Cloudflare Web Analytics supplies the public snippet in `src/data/webAnalytics.mjs`. Local development and builds for other hostnames omit the beacon.
